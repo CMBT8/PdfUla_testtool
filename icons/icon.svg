@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="72" fill="#1f2a33"/>
+  <!-- Gleis als senkrechter Strich, Ortsmarker als Raute: neutrales Symbol, keine Markenzeichen -->
+  <rect x="236" y="72" width="40" height="368" rx="8" fill="#f4f4f0"/>
+  <polygon points="140,256 196,200 252,256 196,312" fill="#f2c200"/>
+  <rect x="300" y="132" width="120" height="28" rx="6" fill="#9fb1bf"/>
+  <rect x="300" y="242" width="90" height="28" rx="6" fill="#9fb1bf"/>
+  <rect x="300" y="352" width="110" height="28" rx="6" fill="#9fb1bf"/>
+</svg>
