@@ -1,0 +1,45 @@
+# Wandelt die hochgeladenen DB-InfraGO-Infrastrukturdaten (GeoPackage-ZIP) in das
+# Streckenpaket der App um und legt es im Zweig main unter infra/ ab (GitHub Pages).
+name: Streckendaten umwandeln
+on:
+  push:
+    branches: [rohdaten]
+    paths: ['daten/**', 'umwandeln.py', '.github/workflows/infra.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: infra
+  cancel-in-progress: false
+jobs:
+  umwandeln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rohdaten
+          path: roh
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: seite
+      - name: Umwandeln
+        run: |
+          test -f roh/daten/Infrastrukturdaten.gpkg.zip || { echo "Keine Datei daten/Infrastrukturdaten.gpkg.zip"; exit 1; }
+          python3 -I roh/umwandeln.py roh/daten/Infrastrukturdaten.gpkg.zip seite/infra
+          cat seite/infra/index.json
+      - name: In main ablegen
+        working-directory: seite
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A infra
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git commit -m "Streckendaten aktualisiert ($(python3 -c 'import json;print(json.load(open("infra/index.json"))["stand"])'))"
+          git push origin HEAD:main
+      - name: Pages-Build anstoßen
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
